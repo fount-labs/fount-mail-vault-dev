@@ -38,7 +38,7 @@ containers:
       - EDGE_REPO: "fount-labs/fount-mail-edge-dev"
       - EDGE_MIN_TAG: "v0.1.0" # raise to retire old edge releases
       - KEYSET_COMMITMENT: "bb3a6985e7c96e950c2600006410036ee39b4cb83cb4878612af9ef92446eb77" # empty only in the release that generates; see README
-      - SEND_KEYSET_COMMITMENT: "" # empty only in the release that generates the send keyset; see docs/SEND-KEYS.md
+      - SEND_KEYSET_COMMITMENT: "b327af3d4b003a1519925281a1498d8f4171882a1240491e77d76392971bd693" # empty only in the release that generates the send keyset; see docs/SEND-KEYS.md
       - VAULT_PEERS: "dev-vault-a.fount.containers.tinfoil.dev,dev-vault-b.fount.containers.tinfoil.dev"
       - RECOVERY_RECIPIENTS: "age1vrk3xjetqksfrud9vwerf4uj784kd9kz79dqhy3pftma6s06sv3qpjsu24" # the one dev identity
       - RECOVERY_THRESHOLD: "1"
