@@ -1,0 +1,59 @@
+# DEV ONLY. The dev mail edge's vault (fount docs/features/fount-fleet/dev-edge-plan.md):
+# the fount-mail-vault v0.2.1 image, handing a dev keyset only to dev vaults and
+# fount-labs/fount-mail-edge-dev releases. Its keys, recovery identity and operator
+# key are dev ones; nothing here reaches the prod keyset. See fount-mail-vault's README.
+# Everything here is measured, so every value is public, and changing one takes a new release.
+cvm-version: 0.14.17 # https://github.com/tinfoilsh/cvmimage/releases/latest, no `v`
+cpus: 2
+memory: 4096
+
+attested-keys:
+  - id: transfer # x25519: keysets, shares, and imports are sealed to this
+    key: x25519
+
+networks:
+  # A vault only calls the other vault, and verification does no network I/O. The
+  # egress is open because Tinfoil resolves every allowlisted name when it builds the
+  # firewall, and a vault has to boot while its peer doesn't exist: vault-a first, and
+  # either one after the other is gone. v0.1.0 failed to deploy on exactly that.
+  peers:
+    egress: open
+
+containers:
+  - name: vault
+    image: "ghcr.io/fount-labs/fount-mail-vault@sha256:3912264d5e9ef80fcb63ab9770d9f860d490ddcc84b9c22f3613dc9b9b4cff3b" # from Build Image
+    networks: [peers]
+    keys: [transfer]
+    attestation: true
+    restart: always
+    healthcheck:
+      test: ["CMD", "/vault", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+    ports: ["8080:8080"]
+    env:
+      - VAULT_REPO: "fount-labs/fount-mail-vault-dev"
+      - EDGE_REPO: "fount-labs/fount-mail-edge-dev"
+      - EDGE_MIN_TAG: "v0.1.0" # raise to retire old edge releases
+      - KEYSET_COMMITMENT: "" # empty only in the release that generates; see README
+      - SEND_KEYSET_COMMITMENT: "" # empty only in the release that generates the send keyset; see docs/SEND-KEYS.md
+      - VAULT_PEERS: "dev-vault-a.fount.containers.tinfoil.dev,dev-vault-b.fount.containers.tinfoil.dev"
+      - RECOVERY_RECIPIENTS: "age1vrk3xjetqksfrud9vwerf4uj784kd9kz79dqhy3pftma6s06sv3qpjsu24" # the one dev identity
+      - RECOVERY_THRESHOLD: "1"
+      - OPERATOR_KEY: "85cf182073eb10e5edbb511d23d49b4e28cd39117bf3e2c26c3af76810dd75ea" # the dev operator key
+
+shim:
+  upstream-port: 8080
+  paths:
+    - /health
+    - /status
+    - /generate
+    - /generate-send
+    - /transfer/begin
+    - /transfer/finish
+    - /recovery/bundle
+    - /recovery/share
+    - /operator/begin
+    - /operator/import
